@@ -1,0 +1,40 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: text2sql-pg
+    environment:
+      POSTGRES_USER: text2sql
+      POSTGRES_PASSWORD: text2sql
+      POSTGRES_DB: manufact
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./database/v1:/docker-entrypoint-initdb.d:ro
+
+  api:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    container_name: text2sql-api
+    environment:
+      MANUFACT_DB_URL: postgresql://text2sql:text2sql@postgres:5432/manufact
+      EVAL_DB_URL: postgresql://text2sql:text2sql@postgres:5432/evaluations
+    ports:
+      - "8000:8000"
+    depends_on:
+      - postgres
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: text2sql-frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - api
+    restart: unless-stopped
+
+volumes:
+  pgdata:

@@ -1,0 +1,90 @@
+id: maintenance_engineer
+name: Maintenance Engineer
+description: "Ingegnere manutenzione, focus su downtime, allarmi JSONB, affidabilità macchine"
+vocabulary:
+  - "downtime, stops, failures, breakdown"
+  - "alarms, alerts, alarm code, alarm duration"
+  - "maintenance, repair, reliability, MTBF"
+  - "availability, uptime, runtime"
+
+needs:
+  - id: downtime_analysis
+    description: "Analizzare fermi macchina e downtime"
+
+    easy:
+      tables: [newshiftstats]
+      columns: [total_downtime, machine_id, "Machine"]
+      question_examples:
+        - "Total downtime today?"
+        - "Which machine had the most downtime?"
+        - "How much downtime on the rewinders?"
+
+    medium:
+      tables: [newshiftstats]
+      columns: [total_downtime, total_runtime, machine_id, "MachineTypePosition", "Date", "CustomerName"]
+      question_examples:
+        - "Downtime per machine this week"
+        - "Downtime as percentage of runtime"
+        - "Which factory has the worst downtime?"
+
+    hard:
+      tables: [newshiftstats]
+      columns: [total_downtime, total_runtime, machine_id, "MachineTypePosition", "Date", "Availability[%]", "Downtime_Info"]
+      question_examples:
+        - "Downtime trend analysis over time"
+        - "Correlation between downtime and availability"
+        - "Machines with deteriorating downtime pattern"
+
+  - id: alarm_investigation
+    description: "Investigare allarmi usando dati JSONB"
+
+    easy:
+      tables: [newshiftstats]
+      columns: ["Downtime_Info", machine_id]
+      question_examples:
+        - "What alarms happened today?"
+        - "Any alarms on the rewinder?"
+        - "How many alarm occurrences?"
+
+    medium:
+      tables: [newshiftstats]
+      columns: ["Downtime_Info", machine_id, "MachineTypePosition", "Date"]
+      question_examples:
+        - "Most frequent alarm codes"
+        - "Total alarm duration per machine"
+        - "Shifts with highest alarm count"
+
+    hard:
+      tables: [newshiftstats]
+      columns: ["Downtime_Info", machine_id, "MachineTypePosition", "Date", total_downtime, "Availability[%]"]
+      question_examples:
+        - "Alarm code frequency analysis across machines"
+        - "Correlation between specific alarm codes and downtime"
+        - "Top alarm codes by total duration"
+
+  - id: machine_reliability
+    description: "Valutare affidabilità macchine"
+
+    easy:
+      tables: [newshiftstats]
+      columns: [machine_id, total_runtime, total_downtime, "Machine"]
+      question_examples:
+        - "How long did each machine run?"
+        - "Which machine is most reliable?"
+        - "Total uptime for rewinders?"
+
+    medium:
+      tables: [newshiftstats]
+      columns: [machine_id, total_runtime, total_downtime, "Availability[%]", "MachineTypePosition", "Date"]
+      question_examples:
+        - "Machine availability ranking"
+        - "Reliability comparison by machine type"
+        - "Availability trend over time"
+
+    hard:
+      tables: [newshiftstats]
+      columns: [machine_id, total_runtime, total_downtime, "Availability[%]", "MachineTypePosition", "Date", "Downtime_Info", "Average_Speed"]
+      question_examples:
+        - "MTBF estimation per machine"
+        - "Machines needing preventive maintenance"
+        - "Reliability trend with alarm correlation"

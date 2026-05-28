@@ -1,0 +1,144 @@
+id: production_manager
+name: Production Manager
+description: "Responsabile produzione, overview KPI, confronto macchine/turni/clienti, obiettivi"
+vocabulary:
+  - "production, output, tonnage, yield, volume"
+  - "OEE, performance, efficiency, availability, quality"
+  - "target, goal, benchmark, comparison"
+  - "customer, factory, line, shift"
+
+needs:
+  - id: production_overview
+    description: "Overview produzione complessiva"
+
+    easy:
+      tables: [newshiftstats]
+      columns: ["Produced_Amount", "OEE[%]", machine_id]
+      question_examples:
+        - "What's the total production today?"
+        - "How many pieces did we produce overall?"
+        - "What's the current OEE?"
+
+    medium:
+      tables: [newshiftstats]
+      columns: ["Produced_Amount", "OEE[%]", machine_id, "MachineTypePosition", "Date", "CustomerName"]
+      question_examples:
+        - "Daily production breakdown by machine type"
+        - "Which customer line produced the most this week?"
+        - "Production trend over the last 7 days"
+
+    hard:
+      tables: [newshiftstats, recipestats]
+      columns: ["Produced_Amount", "OEE[%]", machine_id, "Date", "Recipe", "CustomerName", "FactoryName"]
+      question_examples:
+        - "Compare production by recipe across factories"
+        - "Week-over-week production trend per customer"
+        - "Rolling average production by machine type"
+
+  - id: efficiency_monitoring
+    description: "Monitorare OEE e componenti"
+
+    easy:
+      tables: [newshiftstats]
+      columns: ["OEE[%]", "Performance[%]", "Quality [%]", "Availability[%]"]
+      question_examples:
+        - "What's the average OEE?"
+        - "Which OEE component is lowest?"
+        - "Current plant efficiency?"
+
+    medium:
+      tables: [newshiftstats]
+      columns: ["OEE[%]", "Performance[%]", "Quality [%]", "Availability[%]", machine_id, "MachineTypePosition", "Date"]
+      question_examples:
+        - "OEE breakdown by machine type"
+        - "Which machine has the best performance?"
+        - "OEE trend this month"
+
+    hard:
+      tables: [newshiftstats]
+      columns: ["OEE[%]", "Performance[%]", "Quality [%]", "Availability[%]", machine_id, "Date", total_downtime, total_runtime, "Average_Speed"]
+      question_examples:
+        - "Correlation between availability and overall OEE"
+        - "Machines consistently below OEE target"
+        - "OEE trend with component breakdown over time"
+
+  - id: machine_comparison
+    description: "Confrontare performance tra macchine e linee"
+
+    easy:
+      tables: [newshiftstats]
+      columns: [machine_id, "MachineTypePosition", "Produced_Amount"]
+      question_examples:
+        - "Which machine produced the most?"
+        - "Production by machine type?"
+        - "Best performing rewinder?"
+
+    medium:
+      tables: [newshiftstats]
+      columns: [machine_id, "MachineTypePosition", "Machine", "Produced_Amount", "OEE[%]", total_downtime, "CustomerName"]
+      question_examples:
+        - "Compare rewinders across customers"
+        - "Machine ranking by OEE"
+        - "Downtime comparison between log saws"
+
+    hard:
+      tables: [newshiftstats]
+      columns: [machine_id, "MachineTypePosition", "Produced_Amount", "OEE[%]", "Average_Speed", total_downtime, "Date", "CustomerName"]
+      question_examples:
+        - "Full KPI comparison matrix across all machines"
+        - "Identify underperforming machines relative to their type average"
+        - "Cross-customer machine performance benchmark"
+
+  - id: customer_performance
+    description: "Analizzare performance per cliente/stabilimento"
+
+    easy:
+      tables: [newshiftstats]
+      columns: ["CustomerName", "FactoryName", "Produced_Amount"]
+      question_examples:
+        - "Total production per customer?"
+        - "Which factory produced the most?"
+        - "How much did Cardinal Tissue produce?"
+
+    medium:
+      tables: [newshiftstats]
+      columns: ["CustomerName", "FactoryName", "Produced_Amount", "OEE[%]", "Date", machine_id]
+      question_examples:
+        - "OEE comparison across customers"
+        - "Daily production per factory"
+        - "Which customer has the best quality rate?"
+
+    hard:
+      tables: [newshiftstats, recipestats]
+      columns: ["CustomerName", "FactoryName", "Produced_Amount", "OEE[%]", "Date", "Recipe", machine_id, "Average_Speed"]
+      question_examples:
+        - "Customer performance ranking across all KPIs"
+        - "Recipe efficiency comparison by customer"
+        - "Factory-level trend analysis over time"
+
+  - id: alarm_overview
+    description: "Overview allarmi per pianificazione manutenzione"
+
+    easy:
+      tables: [newshiftstats]
+      columns: ["Downtime_Info", "Machine", "MachineTypePosition", "Date"]
+      question_examples:
+        - "How many alarms across all machines today?"
+        - "Which machine type has the most alarms?"
+        - "Total alarm downtime this week?"
+
+    medium:
+      tables: [newshiftstats]
+      columns: ["Downtime_Info", "Machine", "MachineTypePosition", "FactoryName", "CustomerName", "Date", total_downtime]
+      question_examples:
+        - "Alarm count by factory this month"
+        - "Which customer site has the most alarm downtime?"
+        - "Top 5 alarm codes across all machines"
+
+    hard:
+      tables: [newshiftstats]
+      columns: ["Downtime_Info", "Machine", "MachineTypePosition", "FactoryName", "CustomerName", "Date", total_downtime, "Availability[%]", "OEE[%]"]
+      question_examples:
+        - "Alarm impact on OEE by customer"
+        - "Machines with recurring alarm codes"
+        - "Weekly alarm trend by factory with availability correlation"

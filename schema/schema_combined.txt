@@ -1,0 +1,301 @@
+-- TISSUE PAPER MANUFACTURING DATABASE SCHEMA
+-- PostgreSQL 17 | Database: manufact
+-- Multi-customer, multi-factory tissue paper production analytics
+-- Data range: April 2025 – April 2026 | 100 rows per table (source: mia-dagster-postgres)
+
+-- =============================================================================
+-- IMPORTANT SQL RULES
+-- =============================================================================
+-- 1. Column names with special characters MUST be quoted: "OEE[%]", "Quality [%]", "Produced_Amount"
+--    Lowercase columns without special chars can be unquoted: machine_id, shift_start, total_runtime
+-- 2. Native types — NO CAST needed. Columns are already numeric (double precision, bigint, integer).
+-- 3. Dates are timestamp/date types — can use CURRENT_DATE, INTERVAL, date arithmetic directly.
+-- 4. "Downtime_Info" on newshiftstats is JSONB storing a JSON string (double-encoded).
+--    Double-decode: jsonb_array_elements((nss."Downtime_Info" #>> '{}')::jsonb) AS elem
+--    Filter: WHERE nss."Downtime_Info" IS NOT NULL AND jsonb_typeof(nss."Downtime_Info") = 'string'
+--    "Downtime_Info" on recipestats is TEXT — do NOT use JSON functions on it.
+-- 5. Multi-customer: filter with "CustomerName", "FactoryName", "CustomerID".
+-- 6. Join tables on: machine_id, shift_start, shift_end.
+
+-- =============================================================================
+-- TABLE 1: newshiftstats
+-- Shift-level production metrics. One row per machine per shift.
+-- =============================================================================
+CREATE TABLE newshiftstats (
+    -- Identity & time
+    machine_id                    text,                         -- Full machine identifier, e.g. 'CUSTOMER_A.34172_LS1_TISSUEDATA'
+    shift_start                   timestamp without time zone,  -- Shift start time
+    shift_end                     timestamp without time zone,  -- Shift end time
+    "Date"                        date,                         -- Shift date (YYYY-MM-DD)
+    "Recipe"                      text,                         -- Recipe number(s) used during shift, can be comma-separated
+
+    -- Runtime metrics (seconds)
+    total_runtime                 bigint,                       -- Total machine runtime in seconds
+    runtime_below                 bigint,                       -- Runtime below target speed (seconds)
+    runtime_above                 bigint,                       -- Runtime above target speed (seconds)
+    total_downtime                bigint,                       -- Total downtime in seconds
+    total_no_data                 bigint,                       -- Total time with no data (seconds)
+
+    -- Speed
+    "Average_Speed"               double precision,             -- Average running speed (m/min or logs/min)
+
+    -- Production
+    "Produced_Amount"             double precision,             -- Total produced amount (pieces/logs)
+    "Rejected_Amount"             double precision,             -- Total rejected amount
+
+    -- OEE metrics (percentages 0-100)
+    "Performance[%]"              double precision,             -- OEE Performance component
+    "Quality [%]"                 double precision,             -- OEE Quality component
+    "Availability[%]"             double precision,             -- OEE Availability component
+    "OEE[%]"                      double precision,             -- Overall Equipment Effectiveness
+
+    -- Rewinder product specs (REW machines only, NULL for others)
+    "REW_PerforationLenght"       double precision,             -- Perforation length (mm)
+    "REW_SheetsNumber"            double precision,             -- Number of sheets per log
+    "avg_Log_SheetsNumber_REW"    double precision,             -- Average sheets per log
+    "avg_Log_PerforationLenght_REW" double precision,           -- Average perforation length
+    "avg_Log_Diameter_REW"        double precision,             -- Average log diameter (mm)
+    "avg_Core_Diameter_REW"       double precision,             -- Average core diameter (mm)
+
+    -- Log saw specs (LS machines only)
+    "avg_CuttingLenght_LSAW"      double precision,             -- Average cutting length
+    "avg_Lenght_LSAW"             double precision,             -- Average log length
+    "avg_LastTrimLenght_LSAW"     double precision,             -- Average last trim length
+    "LSAW_format_combinations"    text,                         -- Format combinations string
+
+    -- Wrapper specs (WRAP machines only)
+    "avg_RollDiameter_WRAP"       double precision,             -- Average roll diameter
+    "avg_RollLength_WRAP"         double precision,             -- Average roll length
+    "avg_RollIntoProduct_WRAP_BU" double precision,             -- Average rolls into product
+    "WRAP_format_combinations"    text,                         -- Format combinations string
+    "WrappedPaper_perLog_meters"  double precision,             -- Wrapped paper per log (meters)
+    "Cluster_WrapperPaper_perLog" text,                         -- Wrapper paper cluster category
+
+    -- Bundler specs (BUND machines only)
+    "avg_PackWidth_BU"            double precision,             -- Average pack width
+    "avg_PackDepth_BU"            double precision,             -- Average pack depth
+    "avg_PackHeight_BU"           double precision,             -- Average pack height
+    "BUND_format_combinations"    text,                         -- Format combinations string
+
+    -- Folding specs (FOLD machines only)
+    "FOLD_Sheet_Lenght"           double precision,             -- Folding sheet length
+    "FOLD_Sheet_Number"           double precision,             -- Folding sheet number
+    "avg_Sheet_Number_FOLD"       double precision,             -- Average sheet number
+    "avg_Sheet_Lenght_FOLD"       double precision,             -- Average sheet length
+    "avg_PaperWays_Number"        double precision,             -- Average paper ways
+    "avg_Log_Height"              double precision,             -- Average log height
+    "avg_LogLenght_F_LS_BN"       double precision,             -- Average log length (fold/LS/BN)
+    "avg_CutNumber_F_LS_BN"       double precision,             -- Average cut number
+    "avg_CutLenght_F_LS_BN"       double precision,             -- Average cut length
+
+    -- Alarms & downtime (JSONB — use JSON functions)
+    "Downtime_Info"               jsonb,                        -- Array of alarm objects: [{"Alarm Code": N, "Alarm Duration (sec)": N, "Alarm Duration (min)": N, "Alarm Occurrences": N, "Alarms Description": "..."}]
+
+    -- Organization
+    "Machine"                     text,                         -- Human-readable: 'Rewinder', 'Logsaw 1', 'Bundler 1', 'Wrapper 1', 'Folding Logsaw 1'
+    "MachineTypePosition"         text,                         -- Machine type code: REW, LS1, WR1, BU1, F_LS1
+    "JobID"                       text,                         -- Job/line identifier number
+    "UniqueID"                    text,                         -- Unique machine ID
+    "FactoryName"                 text,                         -- Factory name (e.g. 'Customer A', 'Customer C (Europe)', 'Customer B')
+    "CustomerName"                text,                         -- Customer name (e.g. 'Customer A', 'Customer B', 'Customer C')
+    "CustomerID"                  text                          -- Customer ID code
+);
+
+-- =============================================================================
+-- TABLE 2: recipestats
+-- Recipe-level production metrics. One row per machine per recipe per shift.
+-- Same structure as newshiftstats but broken down by individual recipe.
+-- =============================================================================
+CREATE TABLE recipestats (
+    -- Identity & time (same as newshiftstats)
+    machine_id                       text,
+    shift_start                      timestamp without time zone,
+    shift_end                        timestamp without time zone,
+    "Date"                           date,
+    "Recipe"                         text,                      -- Single recipe number for this row
+
+    -- Runtime (seconds)
+    total_runtime                    bigint,
+    runtime_below                    bigint,
+    runtime_above                    bigint,
+    total_downtime                   bigint,
+    total_no_data                    bigint,
+
+    -- Speed & production
+    "Average_Speed"                  double precision,
+    "Produced_Amount"                double precision,
+    "Rejected_Amount"                double precision,
+
+    -- OEE (percentages 0-100)
+    "Performance[%]"                 double precision,
+    "Quality [%]"                    double precision,
+    "Availability[%]"               double precision,
+    "OEE[%]"                         double precision,
+
+    -- REW specs
+    "REW_PerforationLenght"          double precision,
+    "REW_SheetsNumber"               double precision,
+    "avg_Log_SheetsNumber_REW"       double precision,
+    "avg_Log_PerforationLenght_REW"  double precision,
+    "avg_Log_Diameter_REW"           double precision,
+    "avg_Core_Diameter_REW"          double precision,
+
+    -- LSAW specs
+    "avg_Log_CuttingLenght_LSAW"     double precision,
+    "avg_Log_Lenght_LSAW"            double precision,
+    "avg_Log_LastTrimLenght_LSAW"    double precision,
+
+    -- WRAP specs
+    "avg_RollDiameter_WRAP"          double precision,
+    "avg_RollLength_WRAP"            double precision,
+    "avg_NumberRollWrapperDepth_WRAP" double precision,
+    "avg_NumberRollWrapperWidth_WRAP" double precision,
+    "avg_NumberRollWrapperHeight_WRAP" double precision,
+    "WRAP_format_combinations"       text,
+    "WrappedPaper_perLog_meters"     double precision,
+    "Cluster_WrapperPaper_perLog"    text,
+
+    -- BUND specs
+    "avg_PackWidth_BUND"             double precision,
+    "avg_PackDepth_BUND"             double precision,
+    "avg_PackHeight_BUND"            double precision,
+    "avg_RollIntoProduct_BUND"       double precision,
+    "BUND_format_combinations"       text,
+
+    -- FOLD specs
+    "FOLD_Sheet_Lenght"              double precision,
+    "FOLD_Sheet_Number"              double precision,
+    "avg_Log_Height_FOLD"            double precision,
+    "avg_Sheet_Lenght_FOLD"          double precision,
+    "avg_Sheet_Number_FOLD"          double precision,
+    "avg_LogLenght_F_LS"             double precision,
+    "avg_CutNumber_F_LS"             double precision,
+    "avg_CutLenght_F_LS_BN"         double precision,
+    "avg_SheetLenght_F_LS_BN"       double precision,
+
+    -- Alarms (TEXT, not JSONB — do NOT use JSON functions)
+    "Downtime_Info"                  text,
+
+    -- Organization (same as newshiftstats)
+    "Machine"                        text,
+    "MachineTypePosition"            text,
+    "JobID"                          text,
+    "UniqueID"                       text,
+    "FactoryName"                    text,
+    "CustomerName"                   text,
+    "CustomerID"                     text
+);
+
+-- =============================================================================
+-- TABLE 3: reelchange
+-- Reel change events. One row per reel change occurrence.
+-- Tracks parent reel depletion and new reel start on the unwinder.
+-- =============================================================================
+CREATE TABLE reelchange (
+    machine_id                   text,
+    shift_start                  timestamp without time zone,
+    shift_end                    timestamp without time zone,
+    "Date"                       date,
+    start_reel_change            timestamp without time zone,  -- Exact time of reel change event
+
+    -- Unwinder info
+    "UNW_selected"               text,                         -- Unwinder: 'UNW1' or 'UNW2'
+
+    -- Reel dimensions (mm)
+    "Starting_previous_reel"     integer,                      -- Diameter at start of previous reel (mm)
+    "End_previous_reel_(mm)"     integer,                      -- Diameter at end of previous reel (mm)
+    "Start_new_reel_(mm)"        integer,                      -- Diameter of new reel at start (mm)
+    "End_previous_reel_[%]"      double precision,             -- End of previous reel as percentage
+    "Start_new_reel_[%]"         double precision,             -- Start of new reel as percentage
+
+    -- Recipe tracking
+    "Recipe_before_reelChange"   text,                         -- Recipe before reel change
+    "Recipe_after_reelChange"    text,                         -- Recipe after reel change
+
+    -- Downtime
+    "Reel_Downtime_duration_min" double precision,             -- Reel change downtime (minutes)
+    downtime_duration_min        double precision,             -- Total downtime duration (minutes)
+    "Duration cluster"           text,                         -- Duration category: 'Low', 'Medium', 'High'
+    "Line_productivity_status"   text,                         -- Line status during change
+
+    -- Organization
+    "MachineTypePosition"        text,
+    "JobID"                      text,
+    "UniqueID"                   text,
+    "FactoryName"                text,
+    "CustomerName"               text,
+    "CustomerID"                 text
+);
+
+-- =============================================================================
+-- TABLE 4: reelstatistics
+-- Reel-level statistics. One row per reel per product combination.
+-- Tracks paper consumption and log production per reel.
+-- =============================================================================
+CREATE TABLE reelstatistics (
+    machine_id                   text,
+    shift_start                  timestamp without time zone,
+    shift_end                    timestamp without time zone,
+    "Date"                       date,
+    "Unwinding_start"            timestamp without time zone,  -- Start of unwinding operation
+
+    -- Unwinder
+    "UNW_selected"               text,                         -- 'UNW1' or 'UNW2'
+
+    -- Reel dimensions (mm)
+    "Start_reel_(mm)"            real,                         -- Reel diameter at start (mm)
+    "End_reel_(mm)"              real,                         -- Reel diameter at end (mm)
+
+    -- Production
+    "Logs_produced"              double precision,             -- Number of logs produced from this reel
+    "Unwound_paper"              double precision,             -- Paper unwound (meters)
+    "ReelDuration_min"           double precision,             -- Reel duration in minutes
+    "Product combination"        text,                         -- Product specs string, e.g. 'Sheets Number = 500, Log Diameter = 196, Perf. Length = 208.0'
+
+    -- Organization
+    "MachineTypePosition"        text,
+    "JobID"                      text,
+    "UniqueID"                   text,
+    "FactoryName"                text,
+    "CustomerName"               text,
+    "CustomerID"                 text
+);
+
+-- =============================================================================
+-- RELATIONSHIPS
+-- =============================================================================
+-- newshiftstats <-> recipestats: JOIN ON machine_id, shift_start, shift_end
+--   (recipestats breaks down shift metrics by individual recipe)
+-- newshiftstats <-> reelchange: JOIN ON machine_id, shift_start, shift_end
+--   (reelchange events that occurred during a shift)
+-- newshiftstats <-> reelstatistics: JOIN ON machine_id, shift_start, shift_end
+--   (reel statistics for reels used during a shift)
+
+-- =============================================================================
+-- CUSTOMERS & FACTORIES (6 customers across all tables)
+-- =============================================================================
+-- newshiftstats / recipestats:
+--   Customer A     → Customer A       (REW, LS1, WR1, BU1)
+--   Customer B    → Customer B      (REW, LS1)
+--   Customer C               → Customer C (Europe)           (F_LS1)
+-- reelchange:
+--   Customer D  → Customer D    (REW)
+--   Customer E  → Customer E         (REW)
+-- reelstatistics:
+--   Customer F → Customer F      (REW)
+
+-- =============================================================================
+-- MACHINE TYPES (in this dataset)
+-- =============================================================================
+-- REW   = Rewinder          (main converting machine)
+-- LS1   = Logsaw 1          (cuts logs to size)
+-- WR1   = Wrapper 1         (wraps products)
+-- BU1   = Bundler 1         (bundles wrapped products)
+-- F_LS1 = Folding Logsaw 1  (folding + cutting combined)
+
+-- =============================================================================
+-- DATA RANGE
+-- =============================================================================
+-- newshiftstats / recipestats: 2025-04-29 to 2026-04-29
+-- reelchange:                  2025-10-22 to 2026-04-29
+-- reelstatistics:              2025-11-20 to 2025-11-28

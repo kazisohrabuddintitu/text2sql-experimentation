@@ -1,0 +1,117 @@
+id: quality_specialist
+name: Quality Specialist
+description: "Specialista qualità, focus su scarti, OEE quality, specifiche prodotto, ricette"
+vocabulary:
+  - "quality, reject, scrap, waste, defect"
+  - "recipe, product, specification, diameter"
+  - "perforation, sheets, log, core"
+  - "OEE quality, performance"
+
+needs:
+  - id: quality_monitoring
+    description: "Monitorare qualità produzione"
+
+    easy:
+      tables: [newshiftstats]
+      columns: ["Quality [%]", "Rejected_Amount", "Produced_Amount"]
+      question_examples:
+        - "What's the quality rate?"
+        - "How much scrap today?"
+        - "Current rejection rate?"
+
+    medium:
+      tables: [newshiftstats]
+      columns: ["Quality [%]", "Rejected_Amount", "Produced_Amount", machine_id, "MachineTypePosition", "Date"]
+      question_examples:
+        - "Quality rate per machine"
+        - "Rejection trend this week"
+        - "Which machine has worst quality?"
+
+    hard:
+      tables: [newshiftstats, recipestats]
+      columns: ["Quality [%]", "Rejected_Amount", "Produced_Amount", machine_id, "Date", "Recipe", "Performance[%]"]
+      question_examples:
+        - "Quality correlation with speed"
+        - "Recipe impact on rejection rate"
+        - "Quality trend by recipe over time"
+
+  - id: recipe_analysis
+    description: "Analizzare performance per ricetta"
+
+    easy:
+      tables: [recipestats]
+      columns: ["Recipe", "Produced_Amount", machine_id]
+      question_examples:
+        - "Which recipes did we run?"
+        - "Production per recipe?"
+        - "How many recipes were used?"
+
+    medium:
+      tables: [recipestats]
+      columns: ["Recipe", "OEE[%]", "Quality [%]", "Produced_Amount", machine_id, "MachineTypePosition"]
+      question_examples:
+        - "Best performing recipe by OEE?"
+        - "Recipe comparison by quality"
+        - "Production per recipe per machine"
+
+    hard:
+      tables: [recipestats]
+      columns: ["Recipe", "OEE[%]", "Quality [%]", "Performance[%]", "Produced_Amount", "Rejected_Amount", machine_id, "Average_Speed", "Date"]
+      question_examples:
+        - "Full recipe performance analysis"
+        - "Worst recipes by quality rate"
+        - "Recipe efficiency trend over time"
+
+  - id: product_specifications
+    description: "Verificare specifiche prodotto"
+
+    easy:
+      tables: [newshiftstats]
+      columns: ["avg_Log_Diameter_REW", "avg_Log_SheetsNumber_REW", machine_id]
+      question_examples:
+        - "What's the average log diameter?"
+        - "How many sheets per log?"
+        - "Current product specs?"
+
+    medium:
+      tables: [newshiftstats]
+      columns: ["avg_Log_Diameter_REW", "avg_Core_Diameter_REW", "avg_Log_SheetsNumber_REW", "avg_Log_PerforationLenght_REW", machine_id, "Date"]
+      question_examples:
+        - "Log diameter trend this week"
+        - "Specs comparison between machines"
+        - "Average perforation length by machine"
+
+    hard:
+      tables: [newshiftstats, recipestats]
+      columns: ["avg_Log_Diameter_REW", "avg_Core_Diameter_REW", "avg_Log_SheetsNumber_REW", "avg_Log_PerforationLenght_REW", machine_id, "Recipe", "Date", "Quality [%]"]
+      question_examples:
+        - "Spec variations by recipe"
+        - "Diameter trend analysis"
+        - "Correlation between specs and quality"
+
+  - id: alarm_quality_impact
+    description: "Analizzare impatto allarmi sulla qualità prodotto"
+
+    easy:
+      tables: [newshiftstats]
+      columns: ["Downtime_Info", "Quality [%]", "Machine", "Date"]
+      question_examples:
+        - "Did alarms affect quality today?"
+        - "Quality rate on machines with alarms?"
+        - "Any quality drops after alarm events?"
+
+    medium:
+      tables: [newshiftstats]
+      columns: ["Downtime_Info", "Quality [%]", "Rejected_Amount", "Produced_Amount", "Machine", "MachineTypePosition", "Date"]
+      question_examples:
+        - "Rejection rate on shifts with high alarm count"
+        - "Quality comparison: shifts with vs without alarms"
+        - "Which alarm codes correlate with quality drops?"
+
+    hard:
+      tables: [newshiftstats]
+      columns: ["Downtime_Info", "Quality [%]", "Rejected_Amount", "Produced_Amount", "Machine", "MachineTypePosition", "FactoryName", "CustomerName", "Date", "OEE[%]"]
+      question_examples:
+        - "Alarm code vs quality rate correlation by machine"
+        - "Factories where alarms impact quality the most"
+        - "Trend: alarm frequency vs rejection rate over time"

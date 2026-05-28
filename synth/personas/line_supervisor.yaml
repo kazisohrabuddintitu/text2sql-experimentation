@@ -1,0 +1,144 @@
+id: line_supervisor
+name: Line Supervisor
+description: "Supervisore linea, gestione turno, handover, monitoraggio real-time, problemi"
+vocabulary:
+  - "shift, handover, turnover, report"
+  - "line, machine, status, problems"
+  - "speed, production, output"
+  - "morning, afternoon, night shift"
+
+needs:
+  - id: shift_summary
+    description: "Riepilogo turno per handover"
+
+    easy:
+      tables: [newshiftstats]
+      columns: ["Produced_Amount", "OEE[%]", shift_start, shift_end]
+      question_examples:
+        - "How did this shift go?"
+        - "Production summary for current shift?"
+        - "What did we achieve this shift?"
+
+    medium:
+      tables: [newshiftstats]
+      columns: ["Produced_Amount", "OEE[%]", total_downtime, machine_id, shift_start, "Date", "Machine"]
+      question_examples:
+        - "Full shift report by machine"
+        - "Shift performance breakdown"
+        - "Any machines with issues this shift?"
+
+    hard:
+      tables: [newshiftstats, reelchange]
+      columns: ["Produced_Amount", "OEE[%]", total_downtime, machine_id, shift_start, "Date", "Downtime_Info", "Reel_Downtime_duration_min"]
+      question_examples:
+        - "Complete shift report with alarms and reel changes"
+        - "Shift efficiency analysis including all stoppages"
+        - "Detailed handover report with all metrics"
+
+  - id: shift_comparison
+    description: "Confrontare turni tra loro"
+
+    easy:
+      tables: [newshiftstats]
+      columns: ["Produced_Amount", "OEE[%]", shift_start, "Date"]
+      question_examples:
+        - "Morning vs afternoon production?"
+        - "Best shift today?"
+        - "Which shift performed better?"
+
+    medium:
+      tables: [newshiftstats]
+      columns: ["Produced_Amount", "OEE[%]", total_downtime, machine_id, shift_start, "Date", "MachineTypePosition"]
+      question_examples:
+        - "Shift comparison by machine"
+        - "Night shift vs day shift OEE"
+        - "Production trend across shifts"
+
+    hard:
+      tables: [newshiftstats]
+      columns: ["Produced_Amount", "OEE[%]", "Performance[%]", total_downtime, machine_id, shift_start, "Date", "Average_Speed"]
+      question_examples:
+        - "Detailed shift analysis with all metrics"
+        - "Shift efficiency trend this week"
+        - "Best performing shift-machine combinations"
+
+  - id: line_issues
+    description: "Identificare problemi sulla linea"
+
+    easy:
+      tables: [newshiftstats]
+      columns: [total_downtime, machine_id, "Machine", shift_start]
+      question_examples:
+        - "Any problems this shift?"
+        - "Which machine had issues?"
+        - "How much downtime?"
+
+    medium:
+      tables: [newshiftstats]
+      columns: [total_downtime, "Downtime_Info", machine_id, "Machine", shift_start, "Date", "Availability[%]"]
+      question_examples:
+        - "What alarms triggered this shift?"
+        - "Machines needing attention"
+        - "Downtime details by machine"
+
+    hard:
+      tables: [newshiftstats, reelchange]
+      columns: [total_downtime, "Downtime_Info", machine_id, shift_start, "Date", "Availability[%]", "Reel_Downtime_duration_min", "Duration cluster"]
+      question_examples:
+        - "Root cause analysis for downtime spike"
+        - "Separate reel-change downtime from machine failures"
+        - "Pattern analysis of recurring issues"
+
+  - id: speed_monitoring
+    description: "Monitorare velocità macchine"
+
+    easy:
+      tables: [newshiftstats]
+      columns: ["Average_Speed", machine_id, "Machine"]
+      question_examples:
+        - "What's the current speed?"
+        - "Average speed per machine?"
+        - "Which machine is fastest?"
+
+    medium:
+      tables: [newshiftstats]
+      columns: ["Average_Speed", runtime_below, runtime_above, machine_id, "MachineTypePosition", "Date"]
+      question_examples:
+        - "Time running below target speed"
+        - "Speed comparison across machines"
+        - "Speed trend over the week"
+
+    hard:
+      tables: [newshiftstats, recipestats]
+      columns: ["Average_Speed", runtime_below, runtime_above, "Produced_Amount", "OEE[%]", machine_id, "Recipe", "Date"]
+      question_examples:
+        - "Speed impact on production output"
+        - "Recipe-specific speed analysis"
+        - "Optimal speed range for each machine"
+
+  - id: alarm_monitoring
+    description: "Monitorare allarmi durante il turno per intervenire"
+
+    easy:
+      tables: [newshiftstats]
+      columns: ["Downtime_Info", machine_id, "Machine", "Date", shift_start]
+      question_examples:
+        - "Any alarms this shift?"
+        - "Which machine had alarms today?"
+        - "How many alarm occurrences this morning?"
+
+    medium:
+      tables: [newshiftstats]
+      columns: ["Downtime_Info", machine_id, "Machine", "MachineTypePosition", "Date", shift_start, total_downtime]
+      question_examples:
+        - "Total alarm duration per machine today"
+        - "Which alarm code caused the most downtime?"
+        - "Alarm frequency by machine type this shift"
+
+    hard:
+      tables: [newshiftstats]
+      columns: ["Downtime_Info", machine_id, "Machine", "MachineTypePosition", "Date", shift_start, total_downtime, "Availability[%]"]
+      question_examples:
+        - "Alarm patterns before availability drops"
+        - "Top alarm codes by total duration this week"
+        - "Correlation between alarm frequency and machine downtime"

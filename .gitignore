@@ -1,0 +1,72 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+*.egg
+dist/
+build/
+.venv/
+.hf_venv/
+
+# uv
+.python-version
+
+# Data (troppo grandi o generati)
+output/data/
+
+# Models (too large for git)
+*.safetensors
+*.bin
+*.pt
+*.pth
+qwen3-*-merged/
+output/*-lora/
+
+# Claude Code
+.claude/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Env
+.env
+.env.local
+
+# Node
+node_modules/
+
+# Private — client data and reports
+database/v1/manufact_data.sql
+database/v1/evaluations_data.sql
+evaluations/*.xlsx
+evaluations/*_eval/
+input/
+utterances/
+DIARIO.md
+make_pptx.py
+docs/REPORT.md
+docs/REPORT_SUMMARY.md
+docs/valmet_text2sql_report.docx
+docs/presentation/
+schema/data_profile.json
+
+# Presentation build artifacts
+docs/presentation/slides.tex
+docs/presentation/slides.aux
+docs/presentation/slides.fdb_latexmk
+docs/presentation/slides.fls
+docs/presentation/slides.log
+docs/presentation/slides.nav
+docs/presentation/slides.out
+docs/presentation/slides.snm
+docs/presentation/slides.toc
+docs/presentation/slides.vrb
+docs/presentation/meme_*.png
+docs/presentation/Template\ presentazione.*

@@ -1,0 +1,90 @@
+id: customer_analyst
+name: Customer Analyst
+description: "Analista clienti, confronto performance tra clienti/stabilimenti, benchmarking, trend"
+vocabulary:
+  - "customer, client, factory, plant"
+  - "benchmark, ranking, comparison"
+  - "trend, analysis, statistics, average"
+  - "cross-customer, multi-site"
+
+needs:
+  - id: customer_benchmarking
+    description: "Confronto benchmark tra clienti"
+
+    easy:
+      tables: [newshiftstats]
+      columns: ["CustomerName", "OEE[%]", "Produced_Amount"]
+      question_examples:
+        - "Which customer has the highest OEE?"
+        - "Average OEE per customer?"
+        - "Best performing customer?"
+
+    medium:
+      tables: [newshiftstats]
+      columns: ["CustomerName", "FactoryName", "OEE[%]", "Produced_Amount", "MachineTypePosition", "Date"]
+      question_examples:
+        - "Customer ranking by OEE and production"
+        - "Factory comparison within same customer"
+        - "Performance by machine type per customer"
+
+    hard:
+      tables: [newshiftstats]
+      columns: ["CustomerName", "FactoryName", "OEE[%]", "Performance[%]", "Quality [%]", "Availability[%]", "Produced_Amount", machine_id, "Date"]
+      question_examples:
+        - "Multi-KPI customer ranking with percentiles"
+        - "Customer performance distribution analysis"
+        - "Identify customers below overall average"
+
+  - id: factory_analysis
+    description: "Analizzare performance per stabilimento"
+
+    easy:
+      tables: [newshiftstats]
+      columns: ["FactoryName", "Produced_Amount", machine_id]
+      question_examples:
+        - "Total production per factory?"
+        - "How many machines per factory?"
+        - "Which factory is most productive?"
+
+    medium:
+      tables: [newshiftstats]
+      columns: ["FactoryName", "Produced_Amount", "OEE[%]", total_downtime, machine_id, "MachineTypePosition", "Date"]
+      question_examples:
+        - "Factory efficiency comparison"
+        - "Downtime analysis per factory"
+        - "Daily production by factory"
+
+    hard:
+      tables: [newshiftstats, recipestats]
+      columns: ["FactoryName", "CustomerName", "Produced_Amount", "OEE[%]", total_downtime, "Average_Speed", machine_id, "Date", "Recipe"]
+      question_examples:
+        - "Full factory performance matrix"
+        - "Recipe efficiency by factory"
+        - "Factory trend analysis with all KPIs"
+
+  - id: cross_site_trends
+    description: "Trend e pattern cross-sito"
+
+    easy:
+      tables: [newshiftstats]
+      columns: ["Date", "Produced_Amount", "CustomerName"]
+      question_examples:
+        - "Daily production across all sites?"
+        - "Production this week by customer?"
+        - "Which day had highest output?"
+
+    medium:
+      tables: [newshiftstats]
+      columns: ["Date", "Produced_Amount", "OEE[%]", "CustomerName", "FactoryName", "MachineTypePosition"]
+      question_examples:
+        - "Weekly trend per customer"
+        - "Weekday vs weekend production"
+        - "Machine type performance across sites"
+
+    hard:
+      tables: [newshiftstats, reelstatistics]
+      columns: ["Date", "Produced_Amount", "OEE[%]", "CustomerName", "FactoryName", machine_id, "Logs_produced", "Unwound_paper"]
+      question_examples:
+        - "Cross-site production efficiency with reel data"
+        - "Customer trend with moving average"
+        - "Multi-dimensional site comparison"

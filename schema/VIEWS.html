@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>VIEWS.md</title>
+<meta http-equiv="Content-type" content="text/html;charset=UTF-8">
+
+<style>
+/* https://github.com/microsoft/vscode/blob/master/extensions/markdown-language-features/media/markdown.css */
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) Microsoft Corporation. All rights reserved.
+ *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+body {
+	font-family: var(--vscode-markdown-font-family, -apple-system, BlinkMacSystemFont, "Segoe WPC", "Segoe UI", "Ubuntu", "Droid Sans", sans-serif);
+	font-size: var(--vscode-markdown-font-size, 14px);
+	padding: 0 26px;
+	line-height: var(--vscode-markdown-line-height, 22px);
+	word-wrap: break-word;
+}
+
+#code-csp-warning {
+	position: fixed;
+	top: 0;
+	right: 0;
+	color: white;
+	margin: 16px;
+	text-align: center;
+	font-size: 12px;
+	font-family: sans-serif;
+	background-color:#444444;
+	cursor: pointer;
+	padding: 6px;
+	box-shadow: 1px 1px 1px rgba(0,0,0,.25);
+}
+
+#code-csp-warning:hover {
+	text-decoration: none;
+	background-color:#007acc;
+	box-shadow: 2px 2px 2px rgba(0,0,0,.25);
+}
+
+body.scrollBeyondLastLine {
+	margin-bottom: calc(100vh - 22px);
+}
+
+body.showEditorSelection .code-line {
+	position: relative;
+}
+
+body.showEditorSelection .code-active-line:before,
+body.showEditorSelection .code-line:hover:before {
+	content: "";
+	display: block;
+	position: absolute;
+	top: 0;
+	left: -12px;
+	height: 100%;
+}
+
+body.showEditorSelection li.code-active-line:before,
+body.showEditorSelection li.code-line:hover:before {
+	left: -30px;
+}
+
+.vscode-light.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(0, 0, 0, 0.15);
+}
+
+.vscode-light.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(0, 0, 0, 0.40);
+}
+
+.vscode-light.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+.vscode-dark.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(255, 255, 255, 0.4);
+}
+
+.vscode-dark.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(255, 255, 255, 0.60);
+}
+
+.vscode-dark.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+.vscode-high-contrast.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(255, 160, 0, 0.7);
+}
+
+.vscode-high-contrast.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(255, 160, 0, 1);
+}
+
+.vscode-high-contrast.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+img {
+	max-width: 100%;
+	max-height: 100%;
+}
+
+a {
+	text-decoration: none;
+}
+
+a:hover {
+	text-decoration: underline;
+}
+
+a:focus,
+input:focus,
+select:focus,
+textarea:focus {
+	outline: 1px solid -webkit-focus-ring-color;
+	outline-offset: -1px;
+}
+
+hr {
+	border: 0;
+	height: 2px;
+	border-bottom: 2px solid;
+}
+
+h1 {
+	padding-bottom: 0.3em;
+	line-height: 1.2;
+	border-bottom-width: 1px;
+	border-bottom-style: solid;
+}
+
+h1, h2, h3 {
+	font-weight: normal;
+}
+
+table {
+	border-collapse: collapse;
+}
+
+table > thead > tr > th {
+	text-align: left;
+	border-bottom: 1px solid;
+}
+
+table > thead > tr > th,
+table > thead > tr > td,
+table > tbody > tr > th,
+table > tbody > tr > td {
+	padding: 5px 10px;
+}
+
+table > tbody > tr + tr > td {
+	border-top: 1px solid;
+}
+
+blockquote {
+	margin: 0 7px 0 5px;
+	padding: 0 16px 0 10px;
+	border-left-width: 5px;
+	border-left-style: solid;
+}
+
+code {
+	font-family: Menlo, Monaco, Consolas, "Droid Sans Mono", "Courier New", monospace, "Droid Sans Fallback";
+	font-size: 1em;
+	line-height: 1.357em;
+}
+
+body.wordWrap pre {
+	white-space: pre-wrap;
+}
+
+pre:not(.hljs),
+pre.hljs code > div {
+	padding: 16px;
+	border-radius: 3px;
+	overflow: auto;
+}
+
+pre code {
+	color: var(--vscode-editor-foreground);
+	tab-size: 4;
+}
+
+/** Theming */
+
+.vscode-light pre {
+	background-color: rgba(220, 220, 220, 0.4);
+}
+
+.vscode-dark pre {
+	background-color: rgba(10, 10, 10, 0.4);
+}
+
+.vscode-high-contrast pre {
+	background-color: rgb(0, 0, 0);
+}
+
+.vscode-high-contrast h1 {
+	border-color: rgb(0, 0, 0);
+}
+
+.vscode-light table > thead > tr > th {
+	border-color: rgba(0, 0, 0, 0.69);
+}
+
+.vscode-dark table > thead > tr > th {
+	border-color: rgba(255, 255, 255, 0.69);
+}
+
+.vscode-light h1,
+.vscode-light hr,
+.vscode-light table > tbody > tr + tr > td {
+	border-color: rgba(0, 0, 0, 0.18);
+}
+
+.vscode-dark h1,
+.vscode-dark hr,
+.vscode-dark table > tbody > tr + tr > td {
+	border-color: rgba(255, 255, 255, 0.18);
+}
+
+</style>
+
+<style>
+/* Tomorrow Theme */
+/* http://jmblog.github.com/color-themes-for-google-code-highlightjs */
+/* Original theme - https://github.com/chriskempson/tomorrow-theme */
+
+/* Tomorrow Comment */
+.hljs-comment,
+.hljs-quote {
+	color: #8e908c;
+}
+
+/* Tomorrow Red */
+.hljs-variable,
+.hljs-template-variable,
+.hljs-tag,
+.hljs-name,
+.hljs-selector-id,
+.hljs-selector-class,
+.hljs-regexp,
+.hljs-deletion {
+	color: #c82829;
+}
+
+/* Tomorrow Orange */
+.hljs-number,
+.hljs-built_in,
+.hljs-builtin-name,
+.hljs-literal,
+.hljs-type,
+.hljs-params,
+.hljs-meta,
+.hljs-link {
+	color: #f5871f;
+}
+
+/* Tomorrow Yellow */
+.hljs-attribute {
+	color: #eab700;
+}
+
+/* Tomorrow Green */
+.hljs-string,
+.hljs-symbol,
+.hljs-bullet,
+.hljs-addition {
+	color: #718c00;
+}
+
+/* Tomorrow Blue */
+.hljs-title,
+.hljs-section {
+	color: #4271ae;
+}
+
+/* Tomorrow Purple */
+.hljs-keyword,
+.hljs-selector-tag {
+	color: #8959a8;
+}
+
+.hljs {
+	display: block;
+	overflow-x: auto;
+	color: #4d4d4c;
+	padding: 0.5em;
+}
+
+.hljs-emphasis {
+	font-style: italic;
+}
+
+.hljs-strong {
+	font-weight: bold;
+}
+</style>
+
+<style>
+/*
+ * Markdown PDF CSS
+ */
+
+ body {
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe WPC", "Segoe UI", "Ubuntu", "Droid Sans", sans-serif, "Meiryo";
+	padding: 0 12px;
+}
+
+pre {
+	background-color: #f8f8f8;
+	border: 1px solid #cccccc;
+	border-radius: 3px;
+	overflow-x: auto;
+	white-space: pre-wrap;
+	overflow-wrap: break-word;
+}
+
+pre:not(.hljs) {
+	padding: 23px;
+	line-height: 19px;
+}
+
+blockquote {
+	background: rgba(127, 127, 127, 0.1);
+	border-color: rgba(0, 122, 204, 0.5);
+}
+
+.emoji {
+	height: 1.4em;
+}
+
+code {
+	font-size: 14px;
+	line-height: 19px;
+}
+
+/* for inline code */
+:not(pre):not(.hljs) > code {
+	color: #C9AE75; /* Change the old color so it seems less like an error */
+	font-size: inherit;
+}
+
+/* Page Break : use <div class="page"/> or <div class="page"></div> to insert page break
+-------------------------------------------------------- */
+.page {
+	page-break-after: always;
+}
+
+</style>
+
+<script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
+</head>
+<body>
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: document.body.classList.contains('vscode-dark') || document.body.classList.contains('vscode-high-contrast')
+          ? 'dark'
+          : 'default'
+    });
+  </script>
+<h1 id="schema-simplification--views">Schema Simplification — Views</h1>
+<p><strong>Data</strong>: 2026-04-23
+<strong>File SQL</strong>: <code>schema/views.sql</code> (applicato al DB <code>manufact</code>)</p>
+<h2 id="motivazione">Motivazione</h2>
+<p>Lo schema base (<code>newshiftstats</code>, <code>recipestats</code>) ha ~55 colonne, di cui <strong>~30 machine-type-specific</strong> sono NULL per il 70-94% delle righe e <strong>mai referenziate</strong> dai template/personas del generatore synth. Inoltre molte colonne richiedono quoting (<code>&quot;OEE[%]&quot;</code>, <code>&quot;Produced_Amount&quot;</code>, <code>&quot;Date&quot;</code>) → rumore aggiuntivo nel prompt del modello.</p>
+<p>Obiettivo: ridurre superficie schema da 55 → ~28 colonne normalizzate, eliminare quoting nei casi comuni, esplodere il JSONB degli alarm.</p>
+<h2 id="cosa-è-stato-creato">Cosa è stato creato</h2>
+<table>
+<thead>
+<tr>
+<th>View</th>
+<th>Righe</th>
+<th>Sostituisce</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>v_shift</code></td>
+<td>100</td>
+<td><code>newshiftstats</code></td>
+<td>28 col vs 55, nomi lowercase, no quote</td>
+</tr>
+<tr>
+<td><code>v_recipe</code></td>
+<td>100</td>
+<td><code>recipestats</code></td>
+<td>stessa shape di v_shift, <code>alarms_raw</code> è TEXT</td>
+</tr>
+<tr>
+<td><code>v_alarm</code></td>
+<td>359</td>
+<td>—</td>
+<td>allarmi esplosi, 1 row per evento</td>
+</tr>
+</tbody>
+</table>
+<h2 id="colonne-rimosse-rationale-null-70--zero-uso">Colonne rimosse (rationale: NULL &gt;70% + zero uso)</h2>
+<ul>
+<li><strong>REW</strong>: <code>REW_PerforationLenght</code>, <code>REW_SheetsNumber</code>, <code>avg_Log_SheetsNumber_REW</code>, <code>avg_Log_Diameter_REW</code>, <code>avg_Core_Diameter_REW</code>, <code>avg_Log_PerforationLenght_REW</code></li>
+<li><strong>LSAW</strong>: <code>avg_CuttingLenght_LSAW</code>, <code>avg_Lenght_LSAW</code>, <code>avg_LastTrimLenght_LSAW</code>, <code>LSAW_format_combinations</code></li>
+<li><strong>WRAP</strong>: <code>avg_RollDiameter_WRAP</code>, <code>avg_RollLength_WRAP</code>, <code>avg_RollIntoProduct_WRAP_BU</code>, <code>WRAP_format_combinations</code>, <code>WrappedPaper_perLog_meters</code>, <code>Cluster_WrapperPaper_perLog</code></li>
+<li><strong>BU/BUND</strong>: <code>avg_PackWidth_BU</code>, <code>avg_PackDepth_BU</code>, <code>avg_PackHeight_BU</code>, <code>BUND_format_combinations</code></li>
+<li><strong>FOLD</strong>: <code>FOLD_Sheet_Lenght</code>, <code>FOLD_Sheet_Number</code>, <code>avg_Sheet_Number_FOLD</code>, <code>avg_Sheet_Lenght_FOLD</code>, <code>avg_PaperWays_Number</code>, <code>avg_Log_Height</code></li>
+<li><strong>F_LS_BN</strong>: <code>avg_LogLenght_F_LS_BN</code>, <code>avg_CutNumber_F_LS_BN</code>, <code>avg_CutLenght_F_LS_BN</code></li>
+<li><strong>Altri</strong>: <code>total_no_data</code> (sempre 0)</li>
+</ul>
+<h2 id="rinominazioni">Rinominazioni</h2>
+<table>
+<thead>
+<tr>
+<th>Prima (quoted)</th>
+<th>Dopo</th>
+<th>Prima (quoted)</th>
+<th>Dopo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&quot;OEE[%]&quot;</code></td>
+<td><code>oee</code></td>
+<td><code>&quot;Date&quot;</code></td>
+<td><code>shift_date</code></td>
+</tr>
+<tr>
+<td><code>&quot;Quality [%]&quot;</code></td>
+<td><code>quality</code></td>
+<td><code>&quot;Recipe&quot;</code></td>
+<td><code>recipe</code></td>
+</tr>
+<tr>
+<td><code>&quot;Availability[%]&quot;</code></td>
+<td><code>availability</code></td>
+<td><code>&quot;Machine&quot;</code></td>
+<td><code>machine_name</code></td>
+</tr>
+<tr>
+<td><code>&quot;Performance[%]&quot;</code></td>
+<td><code>performance</code></td>
+<td><code>&quot;MachineTypePosition&quot;</code></td>
+<td><code>machine_type</code></td>
+</tr>
+<tr>
+<td><code>&quot;Produced_Amount&quot;</code></td>
+<td><code>produced</code></td>
+<td><code>&quot;CustomerName&quot;</code></td>
+<td><code>customer</code></td>
+</tr>
+<tr>
+<td><code>&quot;Rejected_Amount&quot;</code></td>
+<td><code>rejected</code></td>
+<td><code>&quot;CustomerID&quot;</code></td>
+<td><code>customer_id</code></td>
+</tr>
+<tr>
+<td><code>&quot;Average_Speed&quot;</code></td>
+<td><code>avg_speed</code></td>
+<td><code>&quot;FactoryName&quot;</code></td>
+<td><code>factory</code></td>
+</tr>
+<tr>
+<td><code>&quot;Downtime_Info&quot;</code></td>
+<td><code>alarms</code> (JSONB decodificato)</td>
+<td><code>&quot;JobID&quot;</code></td>
+<td><code>job_id</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="colonne-derivate-aggiunte">Colonne derivate aggiunte</h2>
+<table>
+<thead>
+<tr>
+<th>Colonna</th>
+<th>Tipo</th>
+<th>Formula</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>shift_hour</code></td>
+<td>int</td>
+<td><code>EXTRACT(HOUR FROM shift_start)</code></td>
+</tr>
+<tr>
+<td><code>alarm_count</code></td>
+<td>int</td>
+<td>numero alarm nel JSONB</td>
+</tr>
+<tr>
+<td><code>had_downtime</code></td>
+<td>bool</td>
+<td><code>total_downtime &gt; 0</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="v_alarm--alarm-esplosi"><code>v_alarm</code> — alarm esplosi</h2>
+<p>Un row per evento alarm. Evita al modello di scrivere <code>jsonb_array_elements</code> + <code>-&gt;&gt;</code>.</p>
+<p>Colonne: <code>machine_id</code>, <code>customer</code>, <code>factory</code>, <code>shift_date</code>, <code>shift_hour</code>, <code>recipe</code>, <code>alarm_code</code> (int), <code>alarm_description</code>, <code>alarm_duration_sec</code>, <code>alarm_duration_min</code>, <code>alarm_occurrences</code>.</p>
+<h2 id="scoperte-tecniche">Scoperte tecniche</h2>
+<ol>
+<li><strong><code>Downtime_Info</code> è double-encoded JSON</strong> — JSONB di tipo <code>string</code> contenente un array serializzato. Decodifica corretta: <code>(&quot;Downtime_Info&quot; #&gt;&gt; '{}')::jsonb</code>. <code>v_shift</code> lo gestisce trasparentemente.</li>
+<li><strong><code>Alarm Code</code> può essere stringa <code>&quot;0.0&quot;</code></strong> — cast a <code>::numeric::int</code>, non <code>::int</code> diretto (error: <code>invalid input syntax for type integer</code>).</li>
+<li><strong>Placeholder <code>&quot;Alarm Code&quot;: null</code> + <code>&quot;No Alarm Description&quot;</code></strong> — 12 shift hanno il placeholder invece di un vero alarm → <code>v_alarm</code> li filtra con <code>alarm-&gt;&gt;'Alarm Code' IS NOT NULL</code>.</li>
+<li><strong>100 righe per tabella</strong>, non 898/908 come dice <code>CLAUDE.md</code> (probabilmente stale).</li>
+</ol>
+<h2 id="before--after">Before / after</h2>
+<p><strong>Produzione per customer/factory</strong></p>
+<pre class="hljs"><code><div><span class="hljs-comment">-- Prima</span>
+<span class="hljs-keyword">SELECT</span> &quot;CustomerName&quot;, &quot;FactoryName&quot;,
+       <span class="hljs-built_in">AVG</span>(&quot;OEE[%]&quot;), <span class="hljs-built_in">SUM</span>(&quot;Produced_Amount&quot;)
+<span class="hljs-keyword">FROM</span> newshiftstats
+<span class="hljs-keyword">WHERE</span> &quot;Date&quot; <span class="hljs-operator">&gt;=</span> <span class="hljs-string">&#x27;2026-03-01&#x27;</span>
+<span class="hljs-keyword">GROUP</span> <span class="hljs-keyword">BY</span> &quot;CustomerName&quot;, &quot;FactoryName&quot;;
+
+<span class="hljs-comment">-- Dopo</span>
+<span class="hljs-keyword">SELECT</span> customer, factory, <span class="hljs-built_in">AVG</span>(oee), <span class="hljs-built_in">SUM</span>(produced)
+<span class="hljs-keyword">FROM</span> v_shift
+<span class="hljs-keyword">WHERE</span> shift_date <span class="hljs-operator">&gt;=</span> <span class="hljs-string">&#x27;2026-03-01&#x27;</span>
+<span class="hljs-keyword">GROUP</span> <span class="hljs-keyword">BY</span> customer, factory;
+</div></code></pre>
+<p><strong>Alarm analysis</strong></p>
+<pre class="hljs"><code><div><span class="hljs-comment">-- Prima</span>
+<span class="hljs-keyword">SELECT</span> machine_id, alarm<span class="hljs-operator">-</span><span class="hljs-operator">&gt;&gt;</span><span class="hljs-string">&#x27;Alarm Code&#x27;</span> <span class="hljs-keyword">AS</span> code,
+       (alarm<span class="hljs-operator">-</span><span class="hljs-operator">&gt;&gt;</span><span class="hljs-string">&#x27;Alarm Duration (min)&#x27;</span>)::<span class="hljs-type">numeric</span> <span class="hljs-keyword">AS</span> dur
+<span class="hljs-keyword">FROM</span> newshiftstats,
+     <span class="hljs-keyword">LATERAL</span> jsonb_array_elements((&quot;Downtime_Info&quot; #<span class="hljs-operator">&gt;&gt;</span> <span class="hljs-string">&#x27;{}&#x27;</span>)::jsonb) <span class="hljs-keyword">AS</span> alarm
+<span class="hljs-keyword">WHERE</span> &quot;Date&quot; <span class="hljs-operator">=</span> <span class="hljs-string">&#x27;2026-03-15&#x27;</span>;
+
+<span class="hljs-comment">-- Dopo</span>
+<span class="hljs-keyword">SELECT</span> machine_id, alarm_code, alarm_duration_min
+<span class="hljs-keyword">FROM</span> v_alarm
+<span class="hljs-keyword">WHERE</span> shift_date <span class="hljs-operator">=</span> <span class="hljs-string">&#x27;2026-03-15&#x27;</span>;
+</div></code></pre>
+<h2 id="impatto-sul-synth-pipeline">Impatto sul synth pipeline</h2>
+<p>Le tabelle originali sono intatte — le view sono additive, non distruttive. Scenari d'uso:</p>
+<ul>
+<li><strong>A)</strong> Tenere tabelle+view, aggiungere schema delle view come alternativa leggera (<code>schema_views.txt</code>) da passare al generatore per dataset &quot;easy&quot;</li>
+<li><strong>B)</strong> Switch completo del synth a <code>v_shift</code>/<code>v_alarm</code> — regenerare tutti i dati sintetici sulle view (system prompt più corto, SQL più pulito)</li>
+<li><strong>C)</strong> Hybrid: query easy/medium su view, hard (con specs machine-specific) su tabelle originali</li>
+</ul>
+<p>Scelta consigliata: <strong>B</strong> per il prossimo round di generation (massimo ROI), <strong>C</strong> se vuoi preservare coverage delle specs di macchina.</p>
+<h2 id="prossimi-passi">Prossimi passi</h2>
+<ul>
+<li><input type="checkbox" id="checkbox0"><label for="checkbox0">Aggiornare <code>schema/schema_combined.txt</code> → aggiungere sezione sulle view o creare <code>schema_views.txt</code></label></li>
+<li><input type="checkbox" id="checkbox1"><label for="checkbox1">Aggiornare <code>synth/config.py</code> <code>VALID_COLUMNS</code> con i nomi nuovi</label></li>
+<li><input type="checkbox" id="checkbox2"><label for="checkbox2">Aggiornare system prompt dei personas synth a puntare a <code>v_shift</code>/<code>v_alarm</code></label></li>
+<li><input type="checkbox" id="checkbox3"><label for="checkbox3">Rigenerare <code>data_profile.json</code> con stats sulle view</label></li>
+<li><input type="checkbox" id="checkbox4"><label for="checkbox4">Re-training: un giro SFT con dati generati dalle view → misurare miglioramento vs baseline tabelle quoted</label></li>
+</ul>
+<h2 id="re-applicare-le-view">Re-applicare le view</h2>
+<pre class="hljs"><code><div>docker <span class="hljs-built_in">exec</span> -i text2sql-pg psql -U text2sql -d manufact &lt; schema/views.sql
+</div></code></pre>
+<p>Idempotente (DROP IF EXISTS + CREATE), safe da rieseguire.</p>
+
+</body>
+</html>

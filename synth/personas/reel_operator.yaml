@@ -1,0 +1,90 @@
+id: reel_operator
+name: Reel Operator
+description: "Operatore bobine, focus su cambi bobina, statistiche svolgimento, efficienza bobine"
+vocabulary:
+  - "reel, bobina, unwinder, UNW"
+  - "reel change, paper, unwound"
+  - "diameter, start, end, duration"
+  - "logs produced, downtime"
+
+needs:
+  - id: reel_change_monitoring
+    description: "Monitorare cambi bobina"
+
+    easy:
+      tables: [reelchange]
+      columns: [machine_id, "UNW_selected", "Reel_Downtime_duration_min"]
+      question_examples:
+        - "How many reel changes today?"
+        - "Average reel change time?"
+        - "Which unwinder had more changes?"
+
+    medium:
+      tables: [reelchange]
+      columns: [machine_id, "UNW_selected", "Reel_Downtime_duration_min", "Duration cluster", "Date", "CustomerName"]
+      question_examples:
+        - "Reel change duration by machine"
+        - "How many high-duration reel changes?"
+        - "Reel change frequency per shift"
+
+    hard:
+      tables: [reelchange, newshiftstats]
+      columns: [machine_id, "UNW_selected", "Reel_Downtime_duration_min", "Duration cluster", "Date", "Starting_previous_reel", "End_previous_reel_(mm)", "Start_new_reel_(mm)", "Recipe_before_reelChange", "Recipe_after_reelChange"]
+      question_examples:
+        - "Correlation between reel end diameter and change duration"
+        - "Impact of reel changes on shift downtime"
+        - "Recipe change patterns during reel changes"
+
+  - id: reel_statistics
+    description: "Analizzare statistiche bobine e produzione log"
+
+    easy:
+      tables: [reelstatistics]
+      columns: [machine_id, "Logs_produced", "ReelDuration_min"]
+      question_examples:
+        - "How many logs from each reel?"
+        - "Average reel duration?"
+        - "Total logs produced today?"
+
+    medium:
+      tables: [reelstatistics]
+      columns: [machine_id, "Logs_produced", "ReelDuration_min", "Unwound_paper", "UNW_selected", "Date"]
+      question_examples:
+        - "Paper consumption per reel"
+        - "Logs per reel by machine"
+        - "Reel efficiency comparison between unwinders"
+
+    hard:
+      tables: [reelstatistics]
+      columns: [machine_id, "Logs_produced", "ReelDuration_min", "Unwound_paper", "Start_reel_(mm)", "End_reel_(mm)", "Product combination", "Date", "UNW_selected"]
+      question_examples:
+        - "Paper waste analysis by reel diameter usage"
+        - "Product combination impact on logs per reel"
+        - "Reel efficiency trend over time"
+
+  - id: reel_efficiency
+    description: "Ottimizzare utilizzo bobine"
+
+    easy:
+      tables: [reelstatistics]
+      columns: ["Start_reel_(mm)", "End_reel_(mm)", machine_id]
+      question_examples:
+        - "What's the average end reel diameter?"
+        - "How much paper is left on reels?"
+        - "Starting diameter of reels?"
+
+    medium:
+      tables: [reelstatistics, reelchange]
+      columns: ["Start_reel_(mm)", "End_reel_(mm)", "Unwound_paper", machine_id, "Date", "UNW_selected"]
+      question_examples:
+        - "Average paper utilization per reel"
+        - "Reels with excessive remaining paper"
+        - "Diameter reduction per reel by machine"
+
+    hard:
+      tables: [reelstatistics, reelchange]
+      columns: ["Start_reel_(mm)", "End_reel_(mm)", "Unwound_paper", "Logs_produced", "Reel_Downtime_duration_min", machine_id, "Date", "Product combination"]
+      question_examples:
+        - "Optimal reel change point analysis"
+        - "Correlation between reel utilization and production efficiency"
+        - "Cross-table reel performance with downtime impact"
